@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sumologic-mcp"
+version = "0.1.0"
+description = "Token-efficient, zero-dependency Model Context Protocol (MCP) server for Sumo Logic REST API (log search jobs, collectors, sources, monitors)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Yashkumar Navadiya"}]
+keywords = ["sumologic", "mcp", "logging", "siem", "observability"]
+dependencies = []
+
+[project.scripts]
+sumologic-mcp = "sumologic_mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
