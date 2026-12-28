@@ -5,7 +5,7 @@ from sumologic_mcp.server import TOOLS, handle_rpc_request
 
 
 def test_sumo_mocked():
-    assert len(TOOLS) == 3
+    assert len(TOOLS) == 4
     os.environ["SUMO_ACCESS_ID"] = "id"
     os.environ["SUMO_ACCESS_KEY"] = "key"
     mock_resp = MagicMock()

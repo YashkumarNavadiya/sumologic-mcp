@@ -25,21 +25,30 @@ TOOLS: list[dict[str, Any]] = [
     _tool("sumo_status", "Check Sumo Logic API connectivity and account health", {}),
     _tool(
         "sumo_search",
-        "Log search jobs: create_job, job_status, job_records, job_messages",
+        "Log search jobs: create_job, job_status, job_records, job_messages, cancel_job",
         {
-            "action": {"type": "string", "enum": ["create_job", "job_status", "job_records", "job_messages"]},
+            "action": {"type": "string", "enum": ["create_job", "job_status", "job_records", "job_messages", "cancel_job"]},
             "params": {"type": "object", "default": {}},
         },
         ["action"],
     ),
     _tool(
         "sumo_admin",
-        "Inspect collectors & monitors: list_collectors, list_sources, list_monitors",
+        "Collectors, dashboards, lookups & users: list_collectors, list_sources, list_monitors, list_dashboards, list_partitions, list_lookups, list_users",
         {
-            "action": {"type": "string", "enum": ["list_collectors", "list_sources", "list_monitors"]},
+            "action": {
+                "type": "string",
+                "enum": ["list_collectors", "list_sources", "list_monitors", "list_dashboards", "list_partitions", "list_lookups", "list_users"],
+            },
             "params": {"type": "object", "default": {}},
         },
         ["action"],
+    ),
+    _tool(
+        "sumo_batch",
+        "Execute multiple sumo_search or sumo_admin steps in one MCP call",
+        {"steps": {"type": "array", "items": {"type": "object"}}},
+        ["steps"],
     ),
 ]
 
@@ -86,18 +95,37 @@ def _dispatch_tool(name: str, args: dict[str, Any]) -> Any:
             return _sumo_request(f"/v1/search/jobs/{jid}/records?offset={int(p.get('offset', 0))}&limit={int(p.get('limit', 50))}")
         if act == "job_messages":
             return _sumo_request(f"/v1/search/jobs/{jid}/messages?offset={int(p.get('offset', 0))}&limit={int(p.get('limit', 50))}")
+        if act == "cancel_job":
+            return _sumo_request(f"/v1/search/jobs/{jid}", method="DELETE")
         raise ValueError(f"Unknown search action: {act}")
     if name == "sumo_admin":
         act = args["action"]
         p = args.get("params", {})
+        limit = int(p.get("limit", 50))
         if act == "list_collectors":
-            return _sumo_request(f"/v1/collectors?limit={int(p.get('limit', 50))}")
+            return _sumo_request(f"/v1/collectors?limit={limit}")
         if act == "list_sources":
             cid = int(p["collector_id"])
             return _sumo_request(f"/v1/collectors/{cid}/sources")
         if act == "list_monitors":
             return _sumo_request("/v1/monitors/search?query=*")
+        if act == "list_dashboards":
+            return _sumo_request(f"/v2/dashboards?limit={limit}")
+        if act == "list_partitions":
+            return _sumo_request(f"/v1/partitions?limit={limit}")
+        if act == "list_lookups":
+            return _sumo_request(f"/v1/lookupTables?limit={limit}")
+        if act == "list_users":
+            return _sumo_request(f"/v1/users?limit={limit}")
         raise ValueError(f"Unknown admin action: {act}")
+    if name == "sumo_batch":
+        results = []
+        for idx, step in enumerate(args.get("steps", [])):
+            tname = step.get("tool", "")
+            if tname == "sumo_batch":
+                raise ValueError("Nested sumo_batch not allowed")
+            results.append({"step": idx, "tool": tname, "result": _dispatch_tool(tname, step.get("args", {}))})
+        return {"completed": len(results), "results": results}
     raise ValueError(f"Unknown tool: {name}")
 
 
@@ -107,7 +135,7 @@ def handle_rpc_request(req: dict[str, Any]) -> dict[str, Any] | None:
     if method == "notifications/initialized":
         return None
     if method == "initialize":
-        return {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}, "prompts": {}, "resources": {}}, "serverInfo": {"name": "sumologic-mcp", "version": "0.1.0"}}}
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}, "prompts": {}, "resources": {}}, "serverInfo": {"name": "sumologic-mcp", "version": "0.2.0"}}}
     if method == "tools/list":
         return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOLS}}
     if method == "prompts/list":
