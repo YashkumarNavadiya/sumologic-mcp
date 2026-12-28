@@ -11,7 +11,7 @@ Token-efficient, zero-dependency **MCP server for Sumo Logic** — run log searc
   "mcpServers": {
     "sumologic": {
       "command": "uvx",
-      "args": ["sumologic-mcp"],
+      "args": ["sumologic-studio-mcp"],
       "env": {
         "SUMO_API_URL": "https://api.sumologic.com/api",
         "SUMO_ACCESS_ID": "your-access-id",

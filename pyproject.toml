@@ -3,7 +3,7 @@ requires = ["setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sumologic-mcp"
+name = "sumologic-studio-mcp"
 version = "0.1.0"
 description = "Token-efficient, zero-dependency Model Context Protocol (MCP) server for Sumo Logic REST API (log search jobs, collectors, sources, monitors)"
 readme = "README.md"
@@ -14,6 +14,7 @@ keywords = ["sumologic", "mcp", "logging", "siem", "observability"]
 dependencies = []
 
 [project.scripts]
+sumologic-studio-mcp = "sumologic_mcp.server:main"
 sumologic-mcp = "sumologic_mcp.server:main"
 
 [tool.setuptools.packages.find]
