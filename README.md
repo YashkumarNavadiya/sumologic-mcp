@@ -1,5 +1,7 @@
 # sumologic-mcp
 
+[![Sumo Logic MCP server](https://mcprush.com/badge/sumo-logic-mcp/card.svg)](https://mcprush.com/to/sumo-logic-mcp?ref=badge)
+
 [![CI](https://github.com/YashkumarNavadiya/sumologic-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/YashkumarNavadiya/sumologic-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
