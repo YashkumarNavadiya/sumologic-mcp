@@ -17,5 +17,10 @@ dependencies = []
 sumologic-studio-mcp = "sumologic_mcp.server:main"
 sumologic-mcp = "sumologic_mcp.server:main"
 
+[project.urls]
+Homepage = "https://mcprush.com/yashkumarnavadiya/sumo-logic-mcp"
+Repository = "https://github.com/YashkumarNavadiya/sumologic-mcp"
+Issues = "https://github.com/YashkumarNavadiya/sumologic-mcp/issues"
+
 [tool.setuptools.packages.find]
 where = ["src"]
