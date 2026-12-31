@@ -14,42 +14,87 @@ from typing import Any
 logger = logging.getLogger("sumologic_mcp")
 
 
-def _tool(name: str, description: str, properties: dict[str, Any], required: list[str] | None = None) -> dict[str, Any]:
-    schema: dict[str, Any] = {"type": "object", "properties": properties}
-    if required:
-        schema["required"] = required
-    return {"name": name, "description": description, "inputSchema": schema}
-
-
 TOOLS: list[dict[str, Any]] = [
-    _tool("sumo_status", "Check Sumo Logic API connectivity and account health", {}),
-    _tool(
-        "sumo_search",
-        "Log search jobs: create_job, job_status, job_records, job_messages, cancel_job",
-        {
-            "action": {"type": "string", "enum": ["create_job", "job_status", "job_records", "job_messages", "cancel_job"]},
-            "params": {"type": "object", "default": {}},
-        },
-        ["action"],
-    ),
-    _tool(
-        "sumo_admin",
-        "Collectors, dashboards, lookups & users: list_collectors, list_sources, list_monitors, list_dashboards, list_partitions, list_lookups, list_users",
-        {
-            "action": {
-                "type": "string",
-                "enum": ["list_collectors", "list_sources", "list_monitors", "list_dashboards", "list_partitions", "list_lookups", "list_users"],
+    {
+        "name": "sumo_status",
+        "description": "Check Sumo Logic API connectivity and account health",
+        "inputSchema": {
+            "type": "object",
+            "properties": {}
+        }
+    },
+    {
+        "name": "sumo_search",
+        "description": "Log search jobs: create_job, job_status, job_records, job_messages, cancel_job",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "enum": [
+                        "create_job",
+                        "job_status",
+                        "job_records",
+                        "job_messages",
+                        "cancel_job"
+                    ]
+                },
+                "params": {
+                    "type": "object",
+                    "default": {}
+                }
             },
-            "params": {"type": "object", "default": {}},
-        },
-        ["action"],
-    ),
-    _tool(
-        "sumo_batch",
-        "Execute multiple sumo_search or sumo_admin steps in one MCP call",
-        {"steps": {"type": "array", "items": {"type": "object"}}},
-        ["steps"],
-    ),
+            "required": [
+                "action"
+            ]
+        }
+    },
+    {
+        "name": "sumo_admin",
+        "description": "Collectors, dashboards, lookups & users: list_collectors, list_sources, list_monitors, list_dashboards, list_partitions, list_lookups, list_users",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "enum": [
+                        "list_collectors",
+                        "list_sources",
+                        "list_monitors",
+                        "list_dashboards",
+                        "list_partitions",
+                        "list_lookups",
+                        "list_users"
+                    ]
+                },
+                "params": {
+                    "type": "object",
+                    "default": {}
+                }
+            },
+            "required": [
+                "action"
+            ]
+        }
+    },
+    {
+        "name": "sumo_batch",
+        "description": "Execute multiple sumo_search or sumo_admin steps in one MCP call",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "steps": {
+                    "type": "array",
+                    "items": {
+                        "type": "object"
+                    }
+                }
+            },
+            "required": [
+                "steps"
+            ]
+        }
+    }
 ]
 
 

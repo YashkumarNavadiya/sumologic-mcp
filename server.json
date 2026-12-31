@@ -15,7 +15,27 @@
       "version": "0.2.0",
       "transport": {
         "type": "stdio"
-      }
+      },
+      "environmentVariables": [
+        {
+          "name": "SUMO_ACCESS_ID",
+          "description": "Configuration value for SUMO_ACCESS_ID",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "SUMO_ACCESS_KEY",
+          "description": "Configuration value for SUMO_ACCESS_KEY",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "SUMO_API_URL",
+          "description": "Configuration value for SUMO_API_URL",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
     }
   ]
 }
